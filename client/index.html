@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DysLexiRead</title>
+  <style>
+    @font-face {
+      font-family: 'OpenDyslexic';
+      src: url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.woff') format('woff');
+      font-weight: normal;
+    }
+    @font-face {
+      font-family: 'OpenDyslexic';
+      src: url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-bold.woff') format('woff');
+      font-weight: bold;
+    }
+
+    :root {
+      --bg: #F4F1EC;
+      --surface: #FDFBF8;
+      --surface2: #F0ECE5;
+      --border: #D8D3CB;
+      --text: #1C1917;
+      --text-muted: #6B6560;
+      --accent: #2E6B4F;
+      --accent-light: #D6EDE2;
+      --accent2: #7C4B1E;
+      --danger: #B94040;
+      --radius: 12px;
+
+      --display-font-size: 20px;
+      --display-line-height: 1.9;
+      --display-letter-spacing: 0.08em;
+      --display-word-spacing: 0.15em;
+      --display-bg: #FAFAF7;
+      --display-text: #1A1A1A;
+      --display-paragraph-spacing: 22px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      font-family: 'OpenDyslexic', sans-serif;
+      font-size: 20px;
+      color: var(--accent);
+    }
+    .logo span { color: var(--accent2); }
+    .model-badge {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: flex;
+      gap: 12px;
+    }
+    .model-badge b { color: var(--accent); }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: calc(100vh - 53px);
+      overflow: hidden;
+    }
+
+    /* ── Panel izquierdo ─────────────────────────────────────────── */
+    .panel-left {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Captura de imagen ───────────────────────────────────────── */
+    .capture-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .cap-tab {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .cap-tab .cap-icon { font-size: 18px; }
+    .cap-tab:hover { border-color: var(--accent); color: var(--text); }
+    .cap-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Panel de cada modo de captura */
+    .capture-panel { display: none; }
+    .capture-panel.active { display: block; }
+
+    /* Subida de fichero */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface2);
+      position: relative;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .upload-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0;
+      cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 28px; margin-bottom: 6px; }
+    .upload-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .upload-text strong { color: var(--accent); }
+
+    /* Vista previa imagen */
+    #image-preview {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: none;
+      max-height: 140px;
+      object-fit: cover;
+      margin-top: 8px;
+    }
+
+    /* Webcam */
+    .webcam-container {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 4/3;
+    }
+    #webcam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #webcam-canvas { display: none; }
+
+    .webcam-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-webcam {
+      flex: 1;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-webcam:hover { background: #245a40; }
+    .btn-webcam.secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-webcam.secondary:hover { background: var(--border); }
+    .btn-webcam:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Móvil */
+    .mobile-capture {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-mobile {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      position: relative;
+    }
+    .btn-mobile:hover { border-color: var(--accent); background: var(--accent-light); }
+    .btn-mobile input[type="file"] {
+      position: absolute; inset: 0; opacity: 0;
+      cursor: pointer; width: 100%; height: 100%;
+    }
+    .btn-mobile .m-icon { font-size: 22px; }
+
+    /* Captura flash */
+    .flash {
+      position: fixed; inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.05s;
+    }
+    .flash.on { opacity: 0.8; }
+
+    /* ── Perfiles ────────────────────────────────────────────────── */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .profile-btn {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .profile-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+    .profile-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(46,107,79,0.15);
+    }
+    .profile-btn .p-icon { font-size: 18px; display: block; margin-bottom: 3px; }
+    .profile-btn .p-name { font-size: 11px; font-weight: 600; color: var(--text); display: block; }
+    .profile-btn .p-age  { font-size: 10px; color: var(--text-muted); display: block; }
+
+    /* ── Ajustes de display ──────────────────────────────────────── */
+    .slider-row {
+      display: flex; align-items: center;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .slider-label { font-size: 11px; color: var(--text-muted); flex: 0 0 120px; }
+    .slider-row input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .slider-val {
+      font-size: 11px; color: var(--text);
+      flex: 0 0 38px; text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .toggle-row {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 8px;
+    }
+    .toggle-label { font-size: 11px; color: var(--text-muted); }
+    .toggle {
+      position: relative; width: 34px; height: 18px;
+      background: var(--border); border-radius: 9px;
+      cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle::after {
+      content: ''; position: absolute;
+      top: 2px; left: 2px; width: 14px; height: 14px;
+      background: white; border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(16px); }
+
+    /* ── Botón procesar ──────────────────────────────────────────── */
+    .btn-process {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 13px;
+      font-size: 14px;
+      font-family: 'OpenDyslexic', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-process:hover:not(:disabled) { background: #245a40; transform: translateY(-1px); }
+    .btn-process:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ── Panel derecho ───────────────────────────────────────────── */
+    .panel-right { display: flex; flex-direction: column; overflow: hidden; }
+
+    .result-toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .toolbar-spacer { flex: 1; }
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s;
+      color: var(--text-muted);
+    }
+    .btn-icon:hover { background: var(--surface2); color: var(--text); }
+
+    .result-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 40px;
+      background: var(--display-bg);
+      transition: background 0.3s;
+    }
+
+    .empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; gap: 12px;
+      color: var(--text-muted); text-align: center;
+    }
+    .empty-icon { font-size: 48px; opacity: 0.4; }
+    .empty-text { font-size: 15px; }
+
+    .status-bar {
+      display: none; align-items: center;
+      gap: 10px; padding: 10px 14px;
+      background: var(--accent-light);
+      border-radius: 8px; margin-bottom: 20px;
+      font-size: 13px; color: var(--accent);
+    }
+    .status-bar.visible { display: flex; }
+    .status-bar.error { background: #FDE8E8; color: var(--danger); }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #text-output {
+      font-family: 'OpenDyslexic', sans-serif;
+      font-size: var(--display-font-size);
+      line-height: var(--display-line-height);
+      letter-spacing: var(--display-letter-spacing);
+      word-spacing: var(--display-word-spacing);
+      color: var(--display-text);
+      max-width: 72ch;
+      word-break: break-word;
+    }
+    #text-output p { margin-bottom: var(--display-paragraph-spacing); }
+    #text-output.wpl-5  { max-width: 28ch; }
+    #text-output.wpl-7  { max-width: 38ch; }
+    #text-output.wpl-9  { max-width: 50ch; }
+    #text-output.wpl-11 { max-width: 62ch; }
+    #text-output.wpl-13 { max-width: 72ch; }
+
+    #text-original {
+      font-family: Georgia, serif;
+      font-size: 15px; line-height: 1.7;
+      color: var(--text); max-width: 72ch;
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block; width: 2px; height: 1.1em;
+      background: var(--accent); margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.9s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .audio-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .audio-bar.hidden { display: none; }
+    .btn-tts {
+      background: var(--accent); color: white;
+      border: none; border-radius: 8px;
+      padding: 7px 14px; font-size: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: background 0.2s; white-space: nowrap;
+    }
+    .btn-tts:hover { background: #245a40; }
+    .btn-tts:disabled { opacity: 0.45; cursor: not-allowed; }
+    audio { flex: 1; height: 34px; }
+
+    /* Flash overlay para captura */
+    .flash { position: fixed; inset: 0; background: white; opacity: 0; pointer-events: none; z-index: 999; transition: opacity 0.05s; }
+    .flash.on { opacity: 0.7; }
+
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .panel-left { max-height: 380px; }
+      .result-scroll { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="flash" id="flash"></div>
+
+<header>
+  <div class="logo">Dyslexia<span>Read</span></div>
+  <div class="model-badge" id="model-badge">
+    <span>OCR: <b id="badge-ocr">…</b></span>
+    <span>LLM: <b id="badge-llm">…</b></span>
+  </div>
+</header>
+
+<main>
+  <!-- ── Panel controles ──────────────────────────────────────────── -->
+  <aside class="panel-left">
+
+    <!-- Modos de captura -->
+    <div>
+      <div class="section-title">📷 Fuente de imagen</div>
+
+      <div class="capture-tabs">
+        <button class="cap-tab active" onclick="switchCapture('file')">
+          <span class="cap-icon">📁</span>Archivo
+        </button>
+        <button class="cap-tab" onclick="switchCapture('webcam')">
+          <span class="cap-icon">🎥</span>Webcam
+        </button>
+        <button class="cap-tab" onclick="switchCapture('mobile')">
+          <span class="cap-icon">📱</span>Móvil
+        </button>
+      </div>
+
+      <!-- Modo archivo -->
+      <div class="capture-panel active" id="panel-file">
+        <div class="upload-area" id="upload-area">
+          <input type="file" id="file-input" accept="image/*">
+          <div class="upload-icon">📄</div>
+          <div class="upload-text" id="upload-text">
+            <strong>Sube o arrastra</strong> una imagen<br>
+            <small>JPG, PNG, WEBP…</small>
+          </div>
+        </div>
+        <img id="image-preview" alt="Vista previa">
+      </div>
+
+      <!-- Modo webcam -->
+      <div class="capture-panel" id="panel-webcam">
+        <div class="webcam-container">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="webcam-canvas"></canvas>
+        </div>
+        <div class="webcam-controls">
+          <button class="btn-webcam secondary" id="btn-cam-start" onclick="startWebcam()">
+            ▶ Activar
+          </button>
+          <button class="btn-webcam" id="btn-cam-snap" onclick="snapWebcam()" disabled>
+            📸 Capturar
+          </button>
+          <button class="btn-webcam secondary" id="btn-cam-stop" onclick="stopWebcam()" disabled>
+            ■ Parar
+          </button>
+        </div>
+        <img id="webcam-preview" alt="Captura webcam" style="display:none; width:100%; border-radius:8px; margin-top:8px; max-height:120px; object-fit:cover; border:1px solid var(--border);">
+      </div>
+
+      <!-- Modo móvil -->
+      <div class="capture-panel" id="panel-mobile">
+        <div class="mobile-capture">
+          <label class="btn-mobile">
+            <span class="m-icon">📷</span>
+            <span>
+              <strong>Cámara trasera</strong><br>
+              <small style="color:var(--text-muted)">Fotografía el texto</small>
+            </span>
+            <input type="file" accept="image/*" capture="environment"
+                   onchange="handleMobileCapture(event)">
+          </label>
+          <label class="btn-mobile">
+            <span class="m-icon">🤳</span>
+            <span>
+              <strong>Cámara frontal</strong><br>
+              <small style="color:var(--text-muted)">Selfie del texto</small>
+            </span>
+            <input type="file" accept="image/*" capture="user"
+                   onchange="handleMobileCapture(event)">
+          </label>
+          <label class="btn-mobile">
+            <span class="m-icon">🖼️</span>
+            <span>
+              <strong>Galería</strong><br>
+              <small style="color:var(--text-muted)">Imagen guardada</small>
+            </span>
+            <input type="file" accept="image/*"
+                   onchange="handleMobileCapture(event)">
+          </label>
+        </div>
+        <img id="mobile-preview" alt="Vista previa móvil" style="display:none; width:100%; border-radius:8px; margin-top:8px; max-height:120px; object-fit:cover; border:1px solid var(--border);">
+      </div>
+    </div>
+
+    <!-- Perfiles -->
+    <div>
+      <div class="section-title">👤 Perfil de lectura</div>
+      <div class="profile-grid" id="profile-grid"></div>
+    </div>
+
+    <!-- Ajustes display -->
+    <div>
+      <div class="section-title">⚙️ Presentación</div>
+
+      <div class="slider-row">
+        <span class="slider-label">Tamaño letra</span>
+        <input type="range" id="sl-fontsize" min="14" max="36" step="1">
+        <span class="slider-val" id="val-fontsize">20px</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Interlineado</span>
+        <input type="range" id="sl-lineheight" min="1.4" max="3.0" step="0.05">
+        <span class="slider-val" id="val-lineheight">1.9</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Espacio letras</span>
+        <input type="range" id="sl-letterspacing" min="0" max="0.3" step="0.01">
+        <span class="slider-val" id="val-letterspacing">0.08</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Palabras/línea</span>
+        <input type="range" id="sl-wpl" min="5" max="13" step="2">
+        <span class="slider-val" id="val-wpl">8</span>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Fondo de color</span>
+        <div class="toggle on" id="toggle-bg" onclick="toggleBg()"></div>
+      </div>
+    </div>
+
+    <button class="btn-process" id="btn-process" onclick="processImage()" disabled>
+      ✨ Simplificar texto
+    </button>
+
+  </aside>
+
+  <!-- ── Panel resultado ──────────────────────────────────────────── -->
+  <section class="panel-right">
+
+    <div class="result-toolbar">
+      <button class="tab-btn active" id="tab-simplified" onclick="showTab('simplified')">
+        Texto simplificado
+      </button>
+      <button class="tab-btn" id="tab-original" onclick="showTab('original')">
+        Texto original
+      </button>
+      <div class="toolbar-spacer"></div>
+      <button class="btn-icon" onclick="copyText()" title="Copiar">📋</button>
+      <button class="btn-icon" onclick="increaseFontSize()" title="Letra más grande">A+</button>
+      <button class="btn-icon" onclick="decreaseFontSize()" title="Letra más pequeña">A-</button>
+    </div>
+
+    <div class="result-scroll" id="result-scroll">
+      <div class="status-bar" id="status-bar">
+        <div class="spinner" id="status-spinner"></div>
+        <span id="status-msg">Procesando…</span>
+      </div>
+
+      <div id="tab-content-simplified">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">📖</div>
+          <div class="empty-text">Captura o sube una imagen y pulsa "Simplificar texto"</div>
+        </div>
+        <div id="text-output"></div>
+      </div>
+
+      <div id="tab-content-original" style="display:none">
+        <pre id="text-original"></pre>
+      </div>
+    </div>
+
+    <div class="audio-bar hidden" id="audio-bar">
+      <button class="btn-tts" id="btn-tts" onclick="requestTTS()">
+        🔊 Escuchar
+      </button>
+      <audio id="audio-player" controls></audio>
+    </div>
+
+  </section>
+</main>
+
+<script>
+const API = window.location.origin;
+
+const PROFILES = {
+  infantil:   { icon: '🧸', name: 'Infantil',     age: '4–7 años' },
+  primary:    { icon: '🎒', name: 'Primaria',      age: '8–12 años' },
+  secondary:  { icon: '📚', name: 'Secundaria',    age: '12–17 años' },
+  university: { icon: '🎓', name: 'Universitario', age: '17+ años' },
+  adult:      { icon: '🧑', name: 'Adulto',        age: '18+ años' },
+};
+
+let state = {
+  selectedProfile: 'primary',
+  imageFile: null,
+  simplifiedText: '',
+  originalText: '',
+  webcamStream: null,
+  displaySettings: {
+    fontSize: 22, lineHeight: 2.0,
+    letterSpacing: 0.10, wordSpacing: 0.20,
+    wordsPerLine: 7, bgColor: '#F5F5F0',
+    showColorBg: true,
+  },
+};
+
+// ── Init ────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildProfileGrid();
+  setupSliders();
+  setupDragDrop();
+  loadProfileSettings('primary');
+  loadModelBadges();
+});
+
+async function loadModelBadges() {
+  try {
+    const r = await fetch(`${API}/config`);
+    const d = await r.json();
+    document.getElementById('badge-ocr').textContent = d.ocr_model.replace('ollama/', '');
+    document.getElementById('badge-llm').textContent = d.llm_model.replace('ollama/', '');
+  } catch { /* silencioso */ }
+}
+
+// ── Modos de captura ────────────────────────────────────────────────────────
+function switchCapture(mode) {
+  document.querySelectorAll('.cap-tab').forEach((b, i) => {
+    b.classList.toggle('active', ['file','webcam','mobile'][i] === mode);
+  });
+  document.querySelectorAll('.capture-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${mode}`).classList.add('active');
+
+  // Si salimos de webcam, parar la cámara
+  if (mode !== 'webcam') stopWebcam();
+}
+
+// ── Webcam ──────────────────────────────────────────────────────────────────
+async function startWebcam() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false,
+    });
+    state.webcamStream = stream;
+    const video = document.getElementById('webcam-video');
+    video.srcObject = stream;
+    document.getElementById('btn-cam-start').disabled = true;
+    document.getElementById('btn-cam-snap').disabled = false;
+    document.getElementById('btn-cam-stop').disabled = false;
+  } catch (err) {
+    alert(`No se pudo acceder a la cámara: ${err.message}`);
+  }
+}
+
+function snapWebcam() {
+  const video  = document.getElementById('webcam-video');
+  const canvas = document.getElementById('webcam-canvas');
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  // Flash visual
+  const flash = document.getElementById('flash');
+  flash.classList.add('on');
+  setTimeout(() => flash.classList.remove('on'), 120);
+
+  canvas.toBlob(blob => {
+    const file = new File([blob], 'webcam.jpg', { type: 'image/jpeg' });
+    setImageFile(file);
+    // Mostrar preview
+    const preview = document.getElementById('webcam-preview');
+    preview.src = URL.createObjectURL(blob);
+    preview.style.display = 'block';
+  }, 'image/jpeg', 0.95);
+}
+
+function stopWebcam() {
+  if (state.webcamStream) {
+    state.webcamStream.getTracks().forEach(t => t.stop());
+    state.webcamStream = null;
+  }
+  const video = document.getElementById('webcam-video');
+  video.srcObject = null;
+  document.getElementById('btn-cam-start').disabled = false;
+  document.getElementById('btn-cam-snap').disabled  = true;
+  document.getElementById('btn-cam-stop').disabled  = true;
+}
+
+// ── Móvil ───────────────────────────────────────────────────────────────────
+function handleMobileCapture(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  setImageFile(file);
+  const preview = document.getElementById('mobile-preview');
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+}
+
+// ── Subida de fichero ────────────────────────────────────────────────────────
+function setupDragDrop() {
+  const area = document.getElementById('upload-area');
+  area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('drag-over'); });
+  area.addEventListener('dragleave', () => area.classList.remove('drag-over'));
+  area.addEventListener('drop', e => {
+    e.preventDefault(); area.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) setImageFile(file);
+  });
+  document.getElementById('file-input').addEventListener('change', e => {
+    if (e.target.files[0]) setImageFile(e.target.files[0]);
+  });
+}
+
+function setImageFile(file) {
+  state.imageFile = file;
+  // Preview en panel-file
+  const preview = document.getElementById('image-preview');
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+  document.getElementById('upload-text').innerHTML =
+    `<strong>${file.name}</strong><br><small>${(file.size/1024).toFixed(0)} KB</small>`;
+  document.getElementById('btn-process').disabled = false;
+}
+
+// ── Perfiles ────────────────────────────────────────────────────────────────
+function buildProfileGrid() {
+  const grid = document.getElementById('profile-grid');
+  grid.innerHTML = '';
+  for (const [key, p] of Object.entries(PROFILES)) {
+    const btn = document.createElement('button');
+    btn.className = 'profile-btn' + (key === state.selectedProfile ? ' active' : '');
+    btn.innerHTML = `<span class="p-icon">${p.icon}</span><span class="p-name">${p.name}</span><span class="p-age">${p.age}</span>`;
+    btn.onclick = () => selectProfile(key);
+    grid.appendChild(btn);
+  }
+}
+
+async function selectProfile(key) {
+  state.selectedProfile = key;
+  document.querySelectorAll('.profile-btn').forEach((b, i) => {
+    b.classList.toggle('active', Object.keys(PROFILES)[i] === key);
+  });
+  await loadProfileSettings(key);
+}
+
+async function loadProfileSettings(key) {
+  try {
+    const resp = await fetch(`${API}/profiles`);
+    const profiles = await resp.json();
+    const d = profiles[key]?.display;
+    if (!d) return;
+    state.displaySettings = {
+      fontSize: d.font_size, lineHeight: d.line_height,
+      letterSpacing: d.letter_spacing, wordSpacing: d.word_spacing,
+      wordsPerLine: d.words_per_line, bgColor: d.bg_color,
+      showColorBg: true,
+    };
+    syncSlidersToState();
+    applyDisplaySettings();
+  } catch {}
+}
+
+// ── Sliders ─────────────────────────────────────────────────────────────────
+function setupSliders() {
+  const defs = {
+    'sl-fontsize':      { key: 'fontSize',      valId: 'val-fontsize',      fmt: v => `${v}px` },
+    'sl-lineheight':    { key: 'lineHeight',     valId: 'val-lineheight',    fmt: v => parseFloat(v).toFixed(2) },
+    'sl-letterspacing': { key: 'letterSpacing',  valId: 'val-letterspacing', fmt: v => parseFloat(v).toFixed(2) },
+    'sl-wpl':           { key: 'wordsPerLine',   valId: 'val-wpl',           fmt: v => `${v} pal.` },
+  };
+  for (const [id, cfg] of Object.entries(defs)) {
+    document.getElementById(id).addEventListener('input', e => {
+      document.getElementById(cfg.valId).textContent = cfg.fmt(e.target.value);
+      state.displaySettings[cfg.key] = parseFloat(e.target.value);
+      applyDisplaySettings();
+    });
+  }
+}
+
+function syncSlidersToState() {
+  const d = state.displaySettings;
+  const set = (id, v, valId, fmt) => {
+    document.getElementById(id).value = v;
+    document.getElementById(valId).textContent = fmt(v);
+  };
+  set('sl-fontsize',      d.fontSize,      'val-fontsize',      v => `${v}px`);
+  set('sl-lineheight',    d.lineHeight,    'val-lineheight',    v => parseFloat(v).toFixed(2));
+  set('sl-letterspacing', d.letterSpacing, 'val-letterspacing', v => parseFloat(v).toFixed(2));
+  set('sl-wpl',           d.wordsPerLine,  'val-wpl',           v => `${v} pal.`);
+}
+
+function applyDisplaySettings() {
+  const d = state.displaySettings;
+  const r = document.documentElement;
+  r.style.setProperty('--display-font-size',       `${d.fontSize}px`);
+  r.style.setProperty('--display-line-height',      d.lineHeight);
+  r.style.setProperty('--display-letter-spacing',   `${d.letterSpacing}em`);
+  r.style.setProperty('--display-word-spacing',     `${d.wordSpacing}em`);
+  r.style.setProperty('--display-bg',               d.showColorBg ? d.bgColor : '#FFFFFF');
+  const out = document.getElementById('text-output');
+  out.className = out.className.replace(/wpl-\d+/g, '') + ` wpl-${d.wordsPerLine}`;
+}
+
+function toggleBg() {
+  state.displaySettings.showColorBg = !state.displaySettings.showColorBg;
+  document.getElementById('toggle-bg').classList.toggle('on', state.displaySettings.showColorBg);
+  applyDisplaySettings();
+}
+
+// ── Tabs ────────────────────────────────────────────────────────────────────
+function showTab(tab) {
+  document.getElementById('tab-content-simplified').style.display = tab === 'simplified' ? '' : 'none';
+  document.getElementById('tab-content-original').style.display   = tab === 'original'   ? '' : 'none';
+  document.getElementById('tab-simplified').classList.toggle('active', tab === 'simplified');
+  document.getElementById('tab-original').classList.toggle('active',   tab === 'original');
+}
+
+// ── Proceso principal ────────────────────────────────────────────────────────
+async function processImage() {
+  if (!state.imageFile) return;
+  setStatus('loading', '📷 Extrayendo texto de la imagen…');
+  document.getElementById('btn-process').disabled = true;
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('text-output').innerHTML = '';
+  document.getElementById('audio-bar').classList.add('hidden');
+  state.simplifiedText = '';
+  state.originalText = '';
+  showTab('simplified');
+
+  const form = new FormData();
+  form.append('image', state.imageFile);
+  form.append('profile', state.selectedProfile);
+  form.append('include_original', 'true');
+
+  try {
+    const resp = await fetch(`${API}/process/stream`, { method: 'POST', body: form });
+    if (!resp.ok) throw new Error(`Error ${resp.status}`);
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let firstChunk = true;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+
+      let eventType = '', eventData = '';
+      for (const line of lines) {
+        if (line.startsWith('event: ')) eventType = line.slice(7).trim();
+        else if (line.startsWith('data: ')) eventData = line.slice(6).trim();
+        else if (line === '' && eventType) {
+          const data = JSON.parse(eventData || '{}');
+          if (eventType === 'status') {
+            const icons = { ocr: '📷', simplify: '✨', done: '✅' };
+            setStatus(data.phase === 'done' ? 'done' : 'loading',
+              `${icons[data.phase] || ''} ${data.message}`);
+          } else if (eventType === 'ocr_done') {
+            state.originalText = data.text;
+            document.getElementById('text-original').textContent = data.text;
+          } else if (eventType === 'chunk') {
+            if (firstChunk) { hideStatus(); firstChunk = false; }
+            appendChunk(data.text);
+          } else if (eventType === 'simplified_done') {
+            state.simplifiedText = data.text;
+          } else if (eventType === 'error') {
+            setStatus('error', `❌ ${data.message}`);
+          }
+          eventType = ''; eventData = '';
+        }
+      }
+    }
+
+    document.querySelector('#text-output .cursor')?.remove();
+    document.getElementById('audio-bar').classList.remove('hidden');
+    document.getElementById('btn-process').disabled = false;
+
+  } catch (err) {
+    setStatus('error', `❌ ${err.message}`);
+    document.getElementById('btn-process').disabled = false;
+  }
+}
+
+function appendChunk(text) {
+  const out = document.getElementById('text-output');
+  out.querySelector('.cursor')?.remove();
+  state.simplifiedText += text;
+
+  out.innerHTML = state.simplifiedText
+    .split(/\n\n+/)
+    .filter(p => p.trim())
+    .map(p => `<p>${p.replace(/\n/g, ' ').trim()}</p>`)
+    .join('');
+
+  const lastP = out.querySelector('p:last-child');
+  if (lastP) {
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    lastP.appendChild(cursor);
+  }
+  document.getElementById('result-scroll').scrollTop = 99999;
+}
+
+// ── TTS ─────────────────────────────────────────────────────────────────────
+async function requestTTS() {
+  if (!state.simplifiedText) return;
+  const btn = document.getElementById('btn-tts');
+  btn.disabled = true; btn.textContent = '⏳ Sintetizando…';
+  try {
+    const form = new FormData();
+    form.append('text', state.simplifiedText);
+    form.append('profile', state.selectedProfile);
+    const resp = await fetch(`${API}/tts`, { method: 'POST', body: form });
+    if (!resp.ok) throw new Error('Error TTS');
+    const blob = await resp.blob();
+    const audio = document.getElementById('audio-player');
+    audio.src = URL.createObjectURL(blob);
+    audio.play();
+    btn.textContent = '🔊 Escuchar'; btn.disabled = false;
+  } catch {
+    btn.textContent = '❌ Error TTS'; btn.disabled = false;
+  }
+}
+
+// ── Helpers UI ───────────────────────────────────────────────────────────────
+function setStatus(type, msg) {
+  const bar = document.getElementById('status-bar');
+  bar.classList.add('visible');
+  bar.classList.toggle('error', type === 'error');
+  document.getElementById('status-spinner').style.display =
+    (type === 'loading') ? 'block' : 'none';
+  document.getElementById('status-msg').textContent = msg;
+  if (type === 'done') setTimeout(hideStatus, 2000);
+}
+function hideStatus() {
+  document.getElementById('status-bar').classList.remove('visible');
+}
+function copyText() {
+  if (!state.simplifiedText) return;
+  navigator.clipboard.writeText(state.simplifiedText);
+  const btn = document.querySelector('.btn-icon[onclick="copyText()"]');
+  btn.textContent = '✅';
+  setTimeout(() => btn.textContent = '📋', 1500);
+}
+function increaseFontSize() {
+  state.displaySettings.fontSize = Math.min(state.displaySettings.fontSize + 2, 36);
+  syncSlidersToState(); applyDisplaySettings();
+}
+function decreaseFontSize() {
+  state.displaySettings.fontSize = Math.max(state.displaySettings.fontSize - 2, 14);
+  syncSlidersToState(); applyDisplaySettings();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+dist/
+
+# ── Entornos virtuales ───────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Conda ────────────────────────────────────────────────────────────────────
+.conda/
+
+# ── Variables de entorno / secretos ─────────────────────────────────────────
+.env
+.env.local
+*.env.bak
+
+# ── macOS ───────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ── Windows ─────────────────────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+
+# ── Linux ───────────────────────────────────────────────────────────────────
+*~
+.directory
+
+# ── Editores / IDEs ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Modelos descargados (TTS / OCR locales) ─────────────────────────────────
+server/models/
+*.onnx
+*.bin
+*.gguf
+*.pt
+*.pth
+
+# ── Audios y temporales generados en runtime ────────────────────────────────
+*.mp3
+*.wav
+tmp/
+temp/
+*.tmp
+
+# ── Archivos subidos por el usuario (si se persisten en disco) ──────────────
+client/static/uploads/
+
+# ── Tests / coverage ─────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+

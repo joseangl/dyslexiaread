@@ -1,0 +1,42 @@
+name: dyslexiaread
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.11
+  - pip
+
+  # ── Sistema (mejor instalar via conda para evitar conflictos) ──────
+  - ffmpeg                    # conversión WAV→MP3 para TTS
+
+  - pip:
+    # ── Servidor web ────────────────────────────────────────────────
+    - fastapi>=0.111.0
+    - uvicorn[standard]>=0.29.0
+    - python-multipart>=0.0.9
+    - httpx>=0.27.0
+
+    # ── LLM (abstracción multi-proveedor) ───────────────────────────
+    - litellm>=1.40.0
+
+    # ── OCR fallback (Tesseract) ────────────────────────────────────
+    - pytesseract>=0.3.10
+    - Pillow>=10.0.0
+
+    # ── TTS local: Kokoro (recomendado, alta calidad) ───────────────
+    # Descomenta si quieres usar Kokoro:
+    # - kokoro-onnx>=0.3.0
+    # - soundfile>=0.12.0
+    # - numpy>=1.26.0
+    # - onnxruntime>=1.18.0
+
+    # ── TTS local: Piper (ultrarrápido) ────────────────────────────
+    # Descomenta si quieres usar Piper:
+    # - piper-tts>=1.2.0
+
+    # ── TTS fallback básico (sin modelos adicionales) ───────────────
+    - pyttsx3>=2.90
+
+    # ── Utilidades ──────────────────────────────────────────────────
+    - python-dotenv>=1.0.0    # carga automática del .env
